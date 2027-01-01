@@ -1,0 +1,36 @@
+揽星 Orbit Admin
+=================
+
+Copyright (c) 2026 vhhgx
+
+本产品包含或衍生自以下第三方项目的内容，谨此致谢：
+
+RuoYi-Vue (https://github.com/yangzongzhuan/RuoYi-Vue)
+------------------------------------------------------
+Copyright (c) 2018 RuoYi, MIT License
+
+揽星 Orbit Admin 是 RuoYi-Vue 后端 API 的 Node.js/Koa 实现与 Vue 3 原生前端：
+- 后端兼容 RuoYi-Vue 3.9.2 的接口契约（路径、参数与字段约定）
+- 内置的 FastJSON2 Redis 兼容层引用了 RuoYi 的 Java 类型签名
+- generator-templates/ 中的部分模板保留自原项目，遵循其原始 MIT 许可
+- RuoYi 的 MIT 许可声明全文见源码仓库历史与本声明，原文如下：
+
+  "The MIT License (MIT)
+   Copyright (c) 2018 RuoYi
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE."
+
+本项目的完整依赖许可清单由 `npm run package:developer` 等打包脚本自动汇总生成。

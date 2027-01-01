@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "equipment",
+  "version": "1.0.0",
+  "title": "设备台账",
+  "table": "biz_equipment",
+  "pk": "equipment_id",
+  "key": "equipmentId",
+  "fields": [
+    {
+      "column": "equipment_name",
+      "key": "equipmentName",
+      "label": "设备名称",
+      "kind": "text",
+      "length": 100,
+      "required": true,
+      "insert": true,
+      "edit": true,
+      "list": true,
+      "query": "LIKE",
+      "dict": "",
+      "multiline": false
+    },
+    {
+      "column": "asset_no",
+      "key": "assetNo",
+      "label": "资产编码",
+      "kind": "text",
+      "length": 60,
+      "required": true,
+      "insert": true,
+      "edit": true,
+      "list": true,
+      "query": "EQ",
+      "dict": "",
+      "multiline": false
+    },
+    {
+      "column": "location",
+      "key": "location",
+      "label": "安装地点",
+      "kind": "text",
+      "length": 120,
+      "required": false,
+      "insert": true,
+      "edit": true,
+      "list": true,
+      "query": "EQ",
+      "dict": "",
+      "multiline": false
+    },
+    {
+      "column": "status",
+      "key": "status",
+      "label": "使用状态",
+      "kind": "text",
+      "length": 1,
+      "required": true,
+      "insert": true,
+      "edit": true,
+      "list": true,
+      "query": "EQ",
+      "dict": "sys_normal_disable",
+      "multiline": false
+    },
+    {
+      "column": "remark",
+      "key": "remark",
+      "label": "备注",
+      "kind": "text",
+      "length": 4000,
+      "required": false,
+      "insert": true,
+      "edit": true,
+      "list": true,
+      "query": "",
+      "dict": "",
+      "multiline": true
+    }
+  ]
+}

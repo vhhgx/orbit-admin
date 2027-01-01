@@ -1,0 +1,51 @@
+/** ${functionName} database entity. */
+export interface ${ClassName} {
+#foreach($column in $columns)
+#if($column.required || $column.pk)
+  ${column.javaField}: ${column.tsType};
+#else
+  ${column.javaField}: ${column.tsType} | null;
+#end
+#end
+#if($table.sub)
+  ${subclassName}List?: ${subClassName}[];
+#end
+}
+
+#if($table.sub)
+/** ${subTable.functionName} child entity. */
+export interface ${subClassName} {
+#foreach($column in $subTable.columns)
+#if($column.required || $column.pk)
+  ${column.javaField}: ${column.tsType};
+#else
+  ${column.javaField}: ${column.tsType} | null;
+#end
+#end
+}
+
+#end
+export interface ${ClassName}Query {
+  pageNum?: number | undefined;
+  pageSize?: number | undefined;
+  orderByColumn?: string | undefined;
+  isAsc?: "asc" | "desc" | "ascending" | "descending" | undefined;
+  beginTime?: string | Date | undefined;
+  endTime?: string | Date | undefined;
+#foreach($column in $columns)
+#if($column.query)
+  ${column.javaField}?: ${column.tsType} | undefined;
+#end
+#end
+}
+
+export interface ${ClassName}Page {
+  rows: ${ClassName}[];
+  total: number;
+}
+
+export interface ${ClassName}Download {
+  data: Buffer;
+  fileName: string;
+  contentType: string;
+}

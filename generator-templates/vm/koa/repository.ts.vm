@@ -1,0 +1,234 @@
+import type { Knex } from "knex";
+import { AppError } from "../../shared/errors.js";
+import type { ${ClassName}, ${ClassName}Page, ${ClassName}Query#if($table.sub), ${subClassName}#end } from "./${businessName}.types.js";
+import type { Create${ClassName}Input, Update${ClassName}Input#if($table.sub), ${subClassName}Input#end } from "./${businessName}.schema.js";
+
+const TABLE = "${tableName}";
+const PRIMARY_KEY = "${pkColumn.columnName}";
+const selectColumns = {
+#foreach($column in $columns)
+  ${column.javaField}: "${column.columnName}",
+#end
+} as const;
+const orderColumns: Record<string, string> = {
+#foreach($column in $columns)
+  ${column.javaField}: "${column.columnName}",
+#end
+};
+#if($table.sub)
+const SUB_TABLE = "${subTableName}";
+const SUB_FOREIGN_KEY = "${subTableFkName}";
+const subSelectColumns = {
+#foreach($column in $subTable.columns)
+  ${column.javaField}: "${column.columnName}",
+#end
+} as const;
+#end
+
+export class ${ClassName}Repository {
+  constructor(private readonly db: Knex) {}
+
+  async list(query: ${ClassName}Query): Promise<${ClassName}Page> {
+    const builder = this.db(TABLE).select(selectColumns);
+#if($table.softDelete)
+    builder.where("del_flag", "0");
+#end
+    applyFilters(builder, query);
+    const count = await builder.clone().clearSelect().clearOrder().count<{ total: number | string }>(`${PRIMARY_KEY} as total`).first();
+    const orderBy = orderColumns[query.orderByColumn ?? ""] ?? PRIMARY_KEY;
+    const direction = query.isAsc === "asc" || query.isAsc === "ascending" ? "asc" : "desc";
+    builder.orderBy(orderBy, direction);
+    if (query.pageNum && query.pageSize) builder.limit(query.pageSize).offset((query.pageNum - 1) * query.pageSize);
+    const rows = await builder;
+    return { rows: rows as ${ClassName}[], total: Number(count?.total ?? 0) };
+  }
+
+  async detail(id: ${pkColumn.tsType}): Promise<${ClassName}> {
+    const row = await this.db(TABLE).select(selectColumns).where(PRIMARY_KEY, id)
+#if($table.softDelete)
+      .where("del_flag", "0")
+#end
+      .first();
+    if (!row) throw new AppError("${functionName}不存在");
+#if($table.sub)
+    const children = await this.db(SUB_TABLE).select(subSelectColumns).where(SUB_FOREIGN_KEY, id)
+#if($subTable.softDelete)
+      .where("del_flag", "0")
+#end
+      .orderBy("${subTable.pkColumn.columnName}");
+    return { ...(row as ${ClassName}), ${subclassName}List: children as ${subClassName}[] };
+#else
+    return row as ${ClassName};
+#end
+  }
+
+  async create(input: Create${ClassName}Input, actor: string): Promise<${pkColumn.tsType}> {
+#if($table.sub)
+    return this.db.transaction(async (trx) => {
+      const ids = await trx(TABLE).insert(createRow(input, actor));
+#if($pkColumn.increment)
+      const parentId = ids[0] as ${pkColumn.tsType};
+#else
+      const parentId = (input.${pkColumn.javaField} ?? ids[0]) as ${pkColumn.tsType};
+#end
+      if (input.${subclassName}List.length) {
+        await trx(SUB_TABLE).insert(input.${subclassName}List.map((item) => createSubRow(item, parentId, actor)));
+      }
+      return parentId;
+    });
+#else
+    const ids = await this.db(TABLE).insert(createRow(input, actor));
+#if($pkColumn.increment)
+    return ids[0] as ${pkColumn.tsType};
+#else
+    return (input.${pkColumn.javaField} ?? ids[0]) as ${pkColumn.tsType};
+#end
+#end
+  }
+
+  async update(input: Update${ClassName}Input, actor: string): Promise<number> {
+#if($table.sub)
+    return this.db.transaction(async (trx) => {
+      const changed = await trx(TABLE).where(PRIMARY_KEY, input.${pkColumn.javaField}).update(updateRow(input, actor));
+      await trx(SUB_TABLE).where(SUB_FOREIGN_KEY, input.${pkColumn.javaField}).delete();
+      if (input.${subclassName}List.length) {
+        await trx(SUB_TABLE).insert(input.${subclassName}List.map((item) => createSubRow(item, input.${pkColumn.javaField}, actor)));
+      }
+      return changed;
+    });
+#else
+    return this.db(TABLE).where(PRIMARY_KEY, input.${pkColumn.javaField}).update(updateRow(input, actor));
+#end
+  }
+
+  async remove(ids: ${pkColumn.tsType}[], actor: string): Promise<number> {
+    void actor;
+#if($table.sub)
+    return this.db.transaction(async (trx) => {
+      await trx(SUB_TABLE).whereIn(SUB_FOREIGN_KEY, ids).delete();
+#if($table.softDelete)
+      const removed = await trx(TABLE).whereIn(PRIMARY_KEY, ids).update(softDeleteRow(actor));
+#else
+      const removed = await trx(TABLE).whereIn(PRIMARY_KEY, ids).delete();
+#end
+      return removed;
+    });
+#else
+#if($table.softDelete)
+    return this.db(TABLE).whereIn(PRIMARY_KEY, ids).update(softDeleteRow(actor));
+#else
+    return this.db(TABLE).whereIn(PRIMARY_KEY, ids).delete();
+#end
+#end
+  }
+}
+
+function applyFilters(builder: Knex.QueryBuilder, query: ${ClassName}Query): void {
+#foreach($column in $columns)
+#if($column.query)
+  if (hasValue(query.${column.javaField})) {
+#if($column.queryType == "LIKE")
+    builder.where("${column.columnName}", "like", "%" + String(query.${column.javaField}) + "%");
+#elseif($column.queryType == "NE")
+    builder.where("${column.columnName}", "!=", query.${column.javaField});
+#elseif($column.queryType == "GT")
+    builder.where("${column.columnName}", ">", query.${column.javaField});
+#elseif($column.queryType == "GTE")
+    builder.where("${column.columnName}", ">=", query.${column.javaField});
+#elseif($column.queryType == "LT")
+    builder.where("${column.columnName}", "<", query.${column.javaField});
+#elseif($column.queryType == "LTE")
+    builder.where("${column.columnName}", "<=", query.${column.javaField});
+#else
+    builder.where("${column.columnName}", query.${column.javaField});
+#end
+  }
+#end
+#end
+#foreach($column in $columns)
+#if($column.columnName == "create_time")
+  if (query.beginTime) builder.where("create_time", ">=", query.beginTime);
+  if (query.endTime) builder.where("create_time", "<=", query.endTime);
+#end
+#end
+}
+
+function createRow(input: Create${ClassName}Input, actor: string): Record<string, unknown> {
+  void actor;
+  return compact({
+#foreach($column in $columns)
+#if($column.columnName == "create_by")
+    create_by: actor,
+#elseif($column.columnName == "create_time")
+    create_time: new Date(),
+#elseif($column.columnName == "del_flag")
+    del_flag: "0",
+#elseif($column.insert && !$column.increment && !$column.audit)
+    ${column.columnName}: input.${column.javaField},
+#end
+#end
+  });
+}
+
+function updateRow(input: Update${ClassName}Input, actor: string): Record<string, unknown> {
+  void actor;
+  return compact({
+#foreach($column in $columns)
+#if($column.columnName == "update_by")
+    update_by: actor,
+#elseif($column.columnName == "update_time")
+    update_time: new Date(),
+#elseif($column.edit && !$column.pk && !$column.audit && $column.columnName != "del_flag")
+    ${column.columnName}: input.${column.javaField},
+#end
+#end
+  });
+}
+
+#if($table.softDelete)
+function softDeleteRow(actor: string): Record<string, unknown> {
+  void actor;
+  return {
+    del_flag: "2",
+#foreach($column in $columns)
+#if($column.columnName == "update_by")
+    update_by: actor,
+#elseif($column.columnName == "update_time")
+    update_time: new Date(),
+#end
+#end
+  };
+}
+
+#end
+
+#if($table.sub)
+function createSubRow(input: ${subClassName}Input, parentId: ${pkColumn.tsType}, actor: string): Record<string, unknown> {
+  void actor;
+  return compact({
+#foreach($column in $subTable.columns)
+#if($column.columnName == $subTableFkName)
+    ${column.columnName}: parentId,
+#elseif($column.columnName == "create_by")
+    create_by: actor,
+#elseif($column.columnName == "create_time")
+    create_time: new Date(),
+#elseif($column.columnName == "del_flag")
+    del_flag: "0",
+#elseif($column.insert && !$column.increment && !$column.audit)
+    ${column.columnName}: input.${column.javaField},
+#end
+#end
+  });
+}
+
+#end
+function compact(value: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined));
+}
+
+#if($table.hasQueryColumns)
+function hasValue(value: unknown): boolean {
+  return value !== undefined && value !== null && value !== "";
+}
+#end

@@ -1,0 +1,13 @@
+import type Router from "@koa/router";
+import type { AppDependencies } from "../../types.js";
+import type { AuthService } from "../auth/auth.service.js";
+import { ${ClassName}Repository } from "./${businessName}.repository.js";
+import { create${ClassName}Router } from "./${businessName}.routes.js";
+import { ${ClassName}Service } from "./${businessName}.service.js";
+
+/** Creates the complete ${functionName} backend module. */
+export function create${ClassName}Module(deps: AppDependencies, authService: AuthService): Router {
+  const repository = new ${ClassName}Repository(deps.db);
+  const service = new ${ClassName}Service(repository);
+  return create${ClassName}Router(authService, service);
+}

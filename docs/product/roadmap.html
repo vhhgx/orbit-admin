@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>揽星控制台 · 版本验收</title>
+<style>
+:root{--paper:#f8f9f6;--ink:#162d2b;--soft:#536762;--line:#dbe3de;--accent:#07594f;--air:#e7f2ec;--ember:#ac471d;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit;color:inherit}button,select,summary,label{cursor:pointer}button{background:none;border:0}button,select{white-space:nowrap}
+:focus-visible{outline:3px solid #cb7222;outline-offset:3px}
+a{color:var(--accent);text-underline-offset:4px}a:hover{color:var(--ember)}
+header{background:white;border-bottom:1px solid var(--line)}
+.page{width:min(1300px,92%);margin:auto}
+.bar,.brand,.line,.filters,.top,.switches,.primary,.stats,.guide{display:flex;align-items:center}
+.bar,.top,.stats{justify-content:space-between;gap:15px}
+.bar{height:68px}.brand{gap:12px;font-size:16px;font-weight:700}
+.mark{background:var(--ink);color:white;border-radius:7px;display:grid;width:32px;height:32px;place-items:center;font-size:20px;box-shadow:inset 0 -3px 0 #ed894f}
+.brand small{margin-left:3px;border-left:1px solid var(--line);padding-left:17px;font-size:14px;color:var(--soft);font-weight:500}
+.guide{gap:25px;font-size:13px}.guide span{font:12px var(--mono);color:var(--soft)}
+.top{margin:35px 0 25px}.top h1{margin:0;font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;line-height:1.36}.top p{margin:8px 0 0;color:var(--soft)}
+.primary{gap:10px;border-radius:6px;padding:11px 18px;font-weight:600;color:white;background:var(--accent);justify-content:center}
+.primary:hover{background:#103d37}.primary:disabled{opacity:.45;cursor:default}
+.road{display:grid;grid-template-columns:0.77fr repeat(5,1fr);gap:8px}
+.road button{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:start;white-space:normal;gap:6px;padding:15px 16px;border:1px solid var(--line);border-radius:8px;background:white;text-align:left}
+.road b{font-size:15px}.road button:hover{border-color:var(--accent)}
+.road span{display:flex;width:100%;align-items:center;justify-content:space-between;color:var(--soft);font:600 13px var(--mono);gap:6px}
+.road i{background:#eef2ef;border-radius:5px;padding:3px 6px;font:12px var(--mono);min-width:24px;text-align:center}
+.road [aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+.road [aria-pressed=true] span{color:#d1eee5}.road [aria-pressed=true] i{background:#ffffff26;color:white}
+#focus{margin:13px 0 25px;font-size:13px;color:var(--soft);display:flex;gap:9px;align-items:flex-start}
+#focus:before{content:"";margin-top:7px;width:8px;flex:none;height:8px;border-radius:50%;background:#cf662c}
+.filters,.switches,.line{gap:10px;flex-wrap:wrap}
+.filters{justify-content:space-between;border-top:1px solid var(--line);padding-top:21px}
+.switches{gap:3px}.switches button{padding:7px 12px;border-radius:6px;font-weight:500}
+.switches button:hover{background:#e9eeeb}.switches [aria-pressed=true]{color:#08493e;background:#deeee6;font-weight:700}
+label.check{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:13px;margin-left:8px}label[hidden]{display:none}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent)}
+.search{position:relative;display:block}.search svg{position:absolute;left:11px;top:11px;color:var(--soft)}
+select,input[type=search]{background:white;border:1px solid #cbd6d1;border-radius:6px;height:39px;padding:0 10px;font-size:13px}
+input[type=search]{width:210px;padding-left:34px}
+.stats{color:var(--soft);margin:16px 2px 11px;font-size:13px}
+.stats strong{color:var(--ink)}.stats button,.empty button{color:var(--accent);font-weight:600;padding:4px 0 4px 14px}
+.stats button:hover,.empty button:hover{text-decoration:underline}
+.sheet{background:white;border-radius:9px;border:1px solid var(--line);overflow:hidden}
+.row{display:grid;grid-template-columns:72px 64px minmax(240px,1fr) 110px 104px 100px 18px;gap:12px;align-items:center;padding:17px 22px}
+.fields{background:#f0f3ef;padding-top:11px;padding-bottom:11px;color:var(--soft);font-size:12px;font-weight:600}
+details{border-top:1px solid var(--line)}summary{list-style:none}summary::-webkit-details-marker{display:none}
+summary:hover,details[open]{background:#f7fbf8}summary:focus-visible{outline-offset:-3px}
+.version,.code,.ice{font:13px var(--mono);font-weight:600}
+.code{color:var(--soft)}.version{color:var(--accent)}
+.task{font-size:15px}.task b{font-weight:600}.task small{display:block;color:var(--soft);font-size:12.5px;line-height:1.5;margin-top:3px}
+.tag{justify-self:start;font-weight:600;padding:3px 9px;border-radius:5px;background:#e7efec;color:#315c55;font-size:12px}
+[data-kind="交付"]{background:#fbecdd;color:#8c4518}
+[data-kind="开发者"]{background:#efebfa;color:#644097}
+[data-kind="内部"]{background:#e8effb;color:#2c598e}
+[data-kind="SaaS"]{background:#fbe9eb;color:#9c3a49}
+.owner{font-size:13px;color:var(--soft)}
+.ice{display:flex;align-items:center;gap:7px}.ice span{width:32px;text-align:right}
+.gauge{width:49px;height:5px;border-radius:5px;background:#e7eeeb;overflow:hidden}.gauge i{display:block;background:#338476;height:100%}
+details[open] .chev{transform:rotate(180deg)}
+.more{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;padding:0 44px 22px 182px}
+.more h3{font-size:12px;color:var(--accent);margin:0 0 4px}.more p{margin:0;line-height:1.8}
+.more .side{border-left:2px solid #c7ded4;padding-left:20px;color:var(--soft);font-size:13px}.more .side p+p{margin-top:6px}
+.empty{padding:45px;text-align:center}.empty b{display:block;margin-bottom:10px}
+footer{display:flex;justify-content:space-between;gap:26px;align-items:flex-start;font-size:12px;color:var(--soft);margin:18px 0 38px}
+footer span:nth-child(2){text-align:right}svg{flex-shrink:0}
+@media(max-width:1100px){
+ .road button{padding:12px 10px}.road b{font-size:14px}
+ .row{grid-template-columns:46px 42px minmax(230px,1fr) 87px 82px 49px 16px;padding:14px;gap:9px}
+ .more{padding:0 32px 20px 120px}
+ .gauge{display:none}
+}
+@media(max-width:850px){
+ .road{grid-template-columns:repeat(3,1fr)}.road button{padding:11px 13px}
+ .filters{gap:14px}.top{align-items:flex-start;flex-direction:column;margin:24px 0 18px}
+ .primary{font-size:13px;padding:8px 13px}.fields{display:none}
+ .row{grid-template-columns:auto auto auto 1fr auto 14px;gap:7px 12px;padding:15px 17px}
+ .owner{font-size:12px}.ice:before{content:"ICE";font-weight:400;font-size:11px;color:var(--soft)}.ice span{width:auto}
+ .task{grid-area:2 / 1 / 3 / -1}.more{grid-template-columns:1fr;padding:0 17px 17px;gap:12px}
+ .more .side{padding-left:10px}.sheet details:first-of-type{border:0}
+ .switches button{padding:6px 9px}.stats{gap:6px;flex-wrap:wrap}
+ .line{width:100%}.search{flex:1}input[type=search]{width:100%;min-width:0}
+ .guide span{display:none}.guide{font-size:12px}.brand{font-size:15px;gap:9px}.brand small{padding-left:10px;font-size:13px}
+ footer{display:block}footer span{display:block}footer span:nth-child(2){text-align:left;margin-top:10px}
+}
+@media(max-width:560px){
+ .road{grid-template-columns:repeat(2,1fr);gap:6px}.road button{gap:3px;padding:9px 11px}
+ .road i{font-size:11px}.switches button{font-size:13px;padding:6px 8px}
+ .top p{font-size:13px}.bar{height:58px}.stats{font-size:12px}
+ .stats button{padding:4px 0 4px 8px}.row{gap:6px 9px;padding:13px 12px}
+ .tag{padding:2px 5px;font-size:11px}.ice{gap:4px}.owner{font-size:11px}
+ #focus{margin-bottom:12px}.filters{padding-top:13px}.brand small{display:none}
+}
+@media(max-width:390px){.ice{display:none}.row{grid-template-columns:auto auto 1fr auto 14px}.switches button{padding:6px}.search{flex-basis:100%}}
+@media print{header,.primary,.filters,.stats button,svg{display:none}.page{width:100%}.row{padding:7px}.sheet{overflow:visible}details{break-inside:avoid}.road button{color:var(--ink)!important}.road [aria-pressed=true]{border:2px solid #111}.road span{color:var(--ink)!important}}
+.line,.filters,.stats,.switches{flex-wrap:wrap}
+.task em{display:inline-block;line-height:1.6;font-style:normal;background:#f0f3ef;color:var(--soft);border-radius:4px;padding:0 6px;font-size:12px;margin-left:4px}
+.task em[data-confirmed=true]{background:#def1e8;color:var(--accent)}
+.task small,.tests{overflow-wrap:anywhere}.tests{font:13px/1.6 var(--mono)}
+.more h3:not(:first-child),.more .alert{margin-top:12px}
+.review{display:inline-flex;align-items:center;gap:7px;margin-top:16px;color:var(--accent);font-weight:600}
+.alert{color:var(--ember)}
+@media(max-width:580px){.search{flex-basis:100%}.line select{flex:1;min-width:0}.stats div{margin-left:auto}.top h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="page bar">
+<div class="brand"><span class="mark">衡</span>揽星控制台<small>版本验收</small></div>
+<div class="guide"><span>v0.6.0　/　累计交付</span><a href="ACCEPTANCE.md">验证指南与范围 ↗</a></div>
+</div></header>
+<main class="page">
+<div class="top">
+<div><h1>五个版本的交付验收</h1>
+<p>33 项已实现。展开查看入口和测试，记录复核结果。</p></div>
+<button class="primary" id="export"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出筛选结果 CSV</button>
+</div>
+<nav id="road" class="road" aria-label="开发阶段"></nav>
+<div id="focus"></div>
+<div class="filters">
+<div class="switches" id="paths" role="group" aria-label="主要使用场景"></div>
+<div class="line">
+<label class="search"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="search" type="search" aria-label="搜索任务" placeholder="搜索编号、功能、验收条件"></label>
+<select id="status" aria-label="复核范围"><option value="all">全部事项</option><option value="external">含外部验证</option><option value="pending">我未复核</option><option value="done">我已复核</option></select>
+<select id="order" aria-label="排序方式"><option value="release">按版本顺序</option><option value="score">按 ICE 降序</option><option value="effort">按工作量升序</option></select>
+</div>
+</div>
+<div class="stats">
+<span id="stats" aria-live="polite"></span>
+<div><button id="reset">重置筛选</button><button id="expand">展开全部验收</button></div>
+</div>
+<div class="sheet">
+<div class="row fields" aria-hidden="true"><span>版本</span><span>编号</span><span>任务与入口</span><span>主要场景</span><span>验证范围</span><span>ICE 评分</span><span></span></div>
+<div id="results"></div>
+</div>
+<footer><span>ICE = 影响 × 信心 ÷ 工作量。三项各 1–5 分，依赖与验收条件优先。点击任务展开详情。</span><span><span id="storage">复核结果仅保存在当前浏览器，导出仅包含筛选结果。</span></span></footer>
+<noscript>请启用 JavaScript 查看验收明细，或打开同目录的 ACCEPTANCE.md。</noscript>
+</main>
+<script>
+"use strict";
+const stages=[["0.2","首次交付","从员工的工作台、公告收件箱开始，检查空白库、表单导出和菜单发布。"],["0.3","模块复用","验证两种启动方式、全栈生成、权限解释和个人列表视图。"],["0.4","业务协作","核对客户转交、设备报修、导入重试、回收站、配置迁移和企业隔离。"],["0.5","升级与企业接入","用两套定制项目演练升级和中断恢复，再验收字段权限、单点登录和移动待办。"],["0.6","独立交付","核对消息投递、工作负载、离线支持、账单对账和已购组件的更新权益。"]];
+const evidence={
+ "F01": [
+  "总览 /index",
+  "只读账户隐藏服务器、操作入口，管理员识别通配权限，监控有失败重试。",
+  "test:product"
+ ],
+ "F02": [
+  "个人收件箱 /inbox",
+  "7 条公告，先清首屏 5 条，铃铛、首页和收件箱均余 2 条，刷新后继续读完。",
+  "test:product · notice-auth-config"
+ ],
+ "F03": [
+  "客户管理 /business/customer",
+  "11 条记录删除末页最后一条回到第 1 页，详情保留，隐藏空操作栏。",
+  "test:product"
+ ],
+ "F04": [
+  "db:seed -- --clean --preview",
+  "新库单管理员，已有用户直接跳过。迁移前后保留组织、角色和客户。",
+  "upgrade · test:compose"
+ ],
+ "F05": [
+  "表单构建器 /tool/build",
+  "使用引号、插值字符、单选和多选，编译并挂载导出文件，覆盖 15 种控件。",
+  "test:product"
+ ],
+ "F06": [
+  "菜单管理 /system/menu",
+  "组件清单按揽星或官方目标检查。自定义客户路径可达，未知页面给出提示。",
+  "menu-dept · test:product"
+ ],
+ "S01": [
+  "TENANCY.md",
+  "独立库、缓存、令牌、文件、任务、支持访问及交接的双企业归属矩阵。",
+  "hosting · relocation",
+  "需责任人评审隔离矩阵与容量。"
+ ],
+ "D01": [
+  "交付向导 /delivery/setup",
+  "修改品牌后刷新登录页，按步骤建部门、角色和人员。重复提交保护已完成内容。",
+  "atelier · test:delivery"
+ ],
+ "O01": [
+  "npm run demo 或 npm run starter",
+  "两种入口均可独立启动。空白项目以主管理员登录，启用客户并保存首条记录。",
+  "demo -- --check · starter -- --check",
+  "需 5 位首次使用者实测，至少 4 位在 10 分钟内独立保存。"
+ ],
+ "F07": [
+  "模块管理 /delivery/modules",
+  "安装、停用和恢复客户或设备，核对菜单、直接请求及保留数据。",
+  "atelier · test:module"
+ ],
+ "O02": [
+  "代码生成 /tool/gen",
+  "在揽星页面导入仪器表并下载 ZIP，核对预览的 7 个文件。另从设备表生成、空注册表安装、编译、分两角色验证并检查再生成冲突。",
+  "native · test:product · test:module"
+ ],
+ "F08": [
+  "客户管理与用户管理",
+  "固定、调整列宽和密度，保存筛选、排序和页容量。切换身份，回到列表核对状态。",
+  "atelier · test:product"
+ ],
+ "I01": [
+  "权限解释 /delivery/access",
+  "输入“导出客户”或权限标识，核对成员获准或被拒的原因、角色、部门范围、变更预览和实际可见入口。",
+  "atelier · test:delivery"
+ ],
+ "S02": [
+  "企业运营台 /platform 与 release -- to-tenant",
+  "双企业同名客户、独立会话与重登录。单企业归档先预检，再按摘要导入空空间。",
+  "relocation · test:hosting"
+ ],
+ "F09": [
+  "客户管理 → 详情",
+  "负责人、创建人、附件、跟进、历史和关联待办按数据范围显示。",
+  "customer-governance · test:governance"
+ ],
+ "F10": [
+  "客户导入、导出与数据任务",
+  "100 行试算，97 行成功，下载错误后只补 3 行。用户后台导出可在离页后取回。",
+  "customer-tasks · data-task · test:jobs"
+ ],
+ "F11": [
+  "客户管理 → 批量操作、回收站",
+  "区分本页、跨页与匹配范围，试算后部分过期会跳过。恢复同名记录需处理冲突。",
+  "customer-governance · test:governance"
+ ],
+ "D02": [
+  "配置迁移 /delivery/settings",
+  "预览并发布品牌、模块、字典、角色、菜单和允许的参数。再次发布无重复，模拟中断和撤销。",
+  "delivery · test:delivery"
+ ],
+ "I02": [
+  "客户详情 → 发起转交 → 我的待办",
+  "主管审批后接收人确认才变更负责人，核对退回、重提、撤回、停用和重复提交。",
+  "work · test:work"
+ ],
+ "S03": [
+  "托管模式的客户与设备",
+  "两企业同名记录、导入、文件、搜索、报表、消息、权限、备份和审计隔离。未开放能力由服务端拒绝。",
+  "hosting · test:hosting",
+  "真实企业上线前需按实际负载和运维配置重验。"
+ ],
+ "O03": [
+  "设备管理 /business/equipment 与扩展手册",
+  "导入设备台账，受理、派工、完工、退回和验收使用手写扩展。保留生成区与手写区。",
+  "test:module · test:work",
+  "需未参与开发的人员独立复现。"
+ ],
+ "F12": [
+  "客户手机号字段权限",
+  "隐藏、掩码、明文、修改、导出独立授权。列表、历史、筛选和旧下载都检查。",
+  "customer-governance · customer-tasks"
+ ],
+ "F13": [
+  "客户编辑、生成配置",
+  "两页同时编辑后提交，按字段比对合并，未保存输入可恢复。",
+  "test:governance · customer-governance"
+ ],
+ "I03": [
+  "组织与身份 /delivery/identity",
+  "本地身份源验证授权码登录、组织同步、角色分离及停用交接。",
+  "identity · test:identity",
+  "需对接目标企业的身份源，核准账号及组织映射。"
+ ],
+ "I04": [
+  "我的待办 /workspace/todo",
+  "客户转交和设备报修共用工作记录、期限和通知，窄屏可查看、同意、退回。",
+  "work · test:work"
+ ],
+ "D03": [
+  "升级与恢复 /delivery/release",
+  "两套带不同品牌、附件和定制页的 018 库升级到 020，模拟中断后恢复。MySQL 复制与对象存储回读实测。",
+  "release · test:infra:isolated · test:storage"
+ ],
+ "S04": [
+  "企业运营台 /platform、企业与套餐 /delivery/company",
+  "开通、邀请、席位、存储、降级、到期只读、续期、限时支持和单企业交接。",
+  "hosting · test:hosting"
+ ],
+ "O04": [
+  "开发者包与 RELEASE.md",
+  "独立源码包内含升级工具、扩展示例、版本说明、兼容矩阵、贡献指南和依赖清单。",
+  "package:developer · test:module · test:offline",
+  "公开分发前需核准许可、素材、品牌及外部试用反馈。"
+ ],
+ "F14": [
+  "业务消息 /workspace/messages",
+  "本机接收服务模拟失败和重试，验证投递编号去重、逾期提醒、取消订阅和权限回收。",
+  "work · test:work",
+  "对接实际接收服务时需验签并验证重复投递处理。"
+ ],
+ "I05": [
+  "命令面板与工作负载 /workspace/reports",
+  "检索可读记录，231 条同时间任务跨 3 页核对明细、逾期和平均时长。撤权后复查。",
+  "work · test:work"
+ ],
+ "D04": [
+  "离线安装与现场支持 /delivery/support",
+  "断网安装和升级，按请求编号定位，预览脱敏诊断，校验当前版本备份后出具验收报告。",
+  "test:offline · support · test:delivery"
+ ],
+ "S05": [
+  "企业运营台 → 账单",
+  "有效席位按 UTC 月快照计价，记录调整、收款和人工核销。重复回调不会重复续期。",
+  "hosting · test:hosting",
+  "需两家试点各完成一个可核对周期。未启用自动扣款。"
+ ],
+ "O05": [
+  "现场支持 → 离线授权",
+  "独立分析组件，有效部署可导入授权、签名回执并查时效。到期保留已购版本。",
+  "support · test:delivery · package:pro",
+  "真实购买主体、授权范围、服务承诺和签约由发行方确认。"
+ ]
+};
+const items=[
+["F01",1,"通用","按角色展示可用的工作台",5,5,2,"","前端","业务员看到最近访问、可用操作和自己的导入导出任务。监控数据仅面向有权限的角色，加载、失败、无权与空数据分开。","只读专员登录后不出现处理器、节点与运行按钮，缺权限的动作不占位。监控请求失败可重试。管理员通配权限显示“全部权限”。"],
+["F02",1,"通用","独立收件箱与统一未读数",5,5,3,"","全栈","分开个人收件与公告发布。首页、铃铛、收件箱共用服务端未读总数。增加已发布公告的个人分页列表。","发布 7 条，读完首屏 5 条后，三处均剩 2 条，刷新仍正确。普通用户能读完较早两条，无需公告管理权限。"],
+["F03",1,"通用","列表选中、删除与翻页纠错",5,5,2,"","前端","先明确只选本页，切换范围时给出提示。确认框展示名称、数量和影响，末页删除后回退。无动作时移除空菜单。","11 条客户记录，勾 10 条翻页有明确提示。删除末条后显示第 1/1 页的 10 条。只读角色可读详情，无空菜单。"],
+["F04",1,"交付","全新生产环境去除示例内容",5,5,3,"","后端","演示库、空白项目、已有项目升级分开。只保留必要账号、组织根、系统菜单与字典。提供预览和清理建议。","新生产库无虚构分公司、样例联系人、官网和示例业务。演示库可重建，旧客户的组织与权限升级前后不变。"],
+["F05",1,"开发者","让表单构建器导出可编译文件",5,5,2,"","前端","修复绑定表达式，对重名和空字段即时提示，导出前编译。清楚标注提交与上传需要接入的接口。","单文本、引号标签、下拉和多选组合样例均能编译并挂载。每种可选控件有测试，未支持的组合不能显示导出成功。"],
+["F06",1,"通用","菜单发布前校验页面",5,5,3,"","全栈","建立已有组件清单，区分官方和揽星两个目标。预览可达性、路径冲突和未安装页，旧配置支持诊断。","将客户组件挂到新路径，可打开或在保存前明确说明如何注册。未安装页不能悄悄发布，官方专用入口仍可保留。"],
+["S01",1,"SaaS","明确租户、应用和组织边界",5,4,2,"","架构","以同一人加入两家公司为例，确定成员、角色、应用、跨企业切换和平台运维边界，列出单企业升级映射。","评审通过两家企业、两个应用、同名客户的归属矩阵。覆盖会话、唯一约束、缓存、任务、文件、日志与备份。交付物为决策和试验计划。"],
+["D01",2,"交付","品牌配置和交付向导",5,4,3,"F04","全栈","一次设置系统名、Logo、登录页、主题、帮助入口与默认语言。引导创建首个部门、角色和成员。","同一构建切换两套品牌，无需改源码。登录页、页签、导航与浏览器标题一致。向导可中断续办。"],
+["O01",2,"开发者","提供干净起步和完整演示两种入口",5,4,3,"F04","开发体验","本地一条命令完成环境检查、临时数据初始化和前后端联启。提供组件样例、启动故障定位和可重复演示。","5 位首次使用者中至少 4 位可在约定环境中 10 分钟内独立保存第一条客户记录。已有数据库不会被覆盖。"],
+["F07",2,"通用","定义可注册、可停用的业务模块",5,4,4,"F06 S01","架构","一份模块清单关联服务、页面、菜单、权限、数据归属和版本。提供安装预检、停用和迁移说明。","客户模块可装、停、再启用。停用后入口和业务操作同步关闭，原记录仍在。冲突显示来源和解决方式。"],
+["O02",2,"开发者","生成揽星原生的全栈业务模块",5,4,5,"F05 F07","全栈","保留旧模板，新增 web 目标。首批支持单表列表、详情、表单、字典、校验、菜单、权限、数据范围及测试。","用全新设备表生成后，按说明注册并在干净项目构建通过。两个角色完成授权内的查询和导出，重生成不会静默覆盖手改段。"],
+["F08",2,"通用","统一高频表格与保存视图",5,5,4,"F03 S01","前端","客户和用户两页先行。支持排序、列宽、固定列、密度、条件标签、页容量、保存个人视图和返回定位。","两个账号在同一浏览器的偏好互不覆盖。页签切换再返回保留筛选和滚动位置，权限变化后自动剔除不可见列。"],
+["I01",2,"内部","解释用户的有效权限",5,4,3,"S01","全栈","按人查看应用、菜单、操作、角色来源和部门范围。保存角色前预览新增、减少及受影响人数。","输入某员工和“导出客户”，管理员能解释为何允许或拒绝、由哪个角色决定及生效时间。预览结果与实际登录一致。"],
+["S02",2,"SaaS","验证单企业迁移与双企业切换",5,4,4,"S01","后端","在独立试验环境运行两个企业及单企业默认模式。选择隔离方式，验证成员身份、同时在线与客户名称唯一性。","同名客户可分别建立。切换企业后旧页签和筛选不沿用。旧库升级前后用户角色、客户归属逐项一致。此阶段不开放真实租户。"],
+["F09",3,"通用","提供业务详情和变更时间线",5,4,3,"F07 F08","全栈","客户详情加入负责人、所属部门、附件、跟进记录、字段变更和相关任务。保留创建人和当前负责人两个独立概念。","从列表打开详情并返回原位置。变更能回答谁、何时、改了什么。不能读取的字段在历史和导出中同样受限。"],
+["F10",3,"通用","把导入导出接入统一任务中心",5,5,4,"F08 S01","全栈","优先接通用户后台导出。客户导入增加模板版本、字段映射、试算、重复策略、错误行下载与重试。","上传 100 行，其中 3 行有误。确认后成功 97 行，修正重试仅补 3 行。导出明确当前筛选或指定记录，离开页面后仍能取回。"],
+["F11",3,"通用","批量操作可预览、可追溯、可恢复",5,4,4,"F08 F09","全栈","显式区分当前页、跨页所选和全部匹配。先试算，列出不可操作的原因，提供业务记录回收站。","预览后数据发生变化需重算或跳过。批量处理给出成功、跳过、失败明细。恢复发生重名时提示处理，不覆盖新记录。"],
+["D02",3,"交付","在环境之间迁移配置并预览差异",5,4,4,"D01 F07 I01","交付工程","导出品牌、菜单、角色模板、字典、模块版本与参数。按稳定标识导入，明确新增、更新、跳过和冲突。","从验收环境发布到空白客户环境。重复执行不增重复项，不携带密码、令牌、人员和客户数据。失败可退回上一份配置。"],
+["I02",3,"内部","先做客户转交和个人待办",5,4,4,"F02 F09 I01","全栈","同一企业内发起转交，主管审批，接收人确认。首页展示待办、已办、退回理由及逾期提醒。","审批通过且接收确认后才变更负责人。拒绝、撤回、重复提交、接收人停用及并发修改有明确反馈，记录全程可追溯。"],
+["S03",3,"SaaS","打通全链路租户隔离",5,4,5,"S02 F07","架构","把租户边界应用到所有待开放模块，覆盖数据库、唯一键、对象存储、缓存、搜索、导入导出、调度、审计及平台支持访问。","两企业同名数据的对照测试覆盖所有开放资源和异步路径。一次跨租户混读、写入或任务串发即停止试点。不支持的模块默认关闭。"],
+["O03",3,"开发者","第二业务样板与模块开发文档",5,4,3,"O02 F09","开发体验","由未参与客户模块的人制作设备报修，从生成台账开始，手写受理、派工、完工规则。记录需要改动的核心文件。","可单独安装和停用设备模块。新开发者可据文档复现。两套样板均不改认证、通用表格和主布局源码。"],
+["F12",4,"通用","字段可见性、可编辑性和导出权限",5,3,4,"F09 F10 I01","全栈","用客户手机号做样板，区分隐藏、掩码、查看原值、修改、导出。表单、列表、日志、通知和历史统一执行。","只读、主管、导出专员在约定场景看到相同口径，列表能看不代表允许导出原值。角色变更后旧下载重新校验。"],
+["F13",4,"通用","多人编辑冲突和草稿恢复",4,4,3,"F09","全栈","优先保护长表单和生成配置。增加未保存离开提示、草稿恢复、版本比对和冲突合并。","两人同时编辑，后提交者看到差异且输入保留。退出或切换企业后不展示其他身份的草稿。"],
+["I03",4,"内部","一个身份进入多个内部应用",5,3,5,"I01 F07","身份团队","先支持一种企业身份源，提供单点登录、应用切换、组织同步预览、异常队列及离职交接。","一名员工进入两个已授权应用，各自角色独立。停用后按约定时限收回访问，未办事项和名下客户有承接人。"],
+["I04",4,"内部","抽取第二种审批和移动待办",4,3,4,"I02 O03","全栈","把转交和工单验收共用的指派、退回、撤回、时限提醒抽出来。手机先覆盖查看、同意、退回。","两种业务共享待办和通知，审批后分别回写领域状态。重复点击仅一次生效，退回可重新提交。"],
+["D03",4,"交付","可演练的升级、备份与恢复",5,4,4,"D02 O03","交付工程","产出版本清单、环境自检、升级预演、配置差异、数据核对和恢复演练，覆盖数据库与文件。","两套不同品牌安装同时升级一个小版本并各自验收。人为中断一次，恢复后抽查记录、附件、权限和定制页面。"],
+["S04",4,"SaaS","租户开通、套餐和配额试点",5,3,4,"S03 F12 D03","全栈","独立运营台支持开通、试用、邀请、席位与存储配额、套餐变更、到期只读、续期、退出和数据交接。先人工签约。","套餐限制与员工角色取交集。降级超限保留数据并告知原因，续期恢复。能演示单租户导出、恢复和有时限的授权支持。"],
+["O04",4,"开发者","发布可独立升级的开发者版本",5,3,4,"O03 D03","开发体验","提供精简示例、版本说明、升级工具、扩展示例、兼容矩阵和贡献指南。明确自研代码及第三方素材的发布边界。","外部试用者可只装一个模块并跨一个版本升级。发布前完成依赖、许可、品牌、示例资产和文档可用性检查。"],
+["F14",5,"通用","业务事件、消息订阅与集成记录",4,3,4,"I02 O03","后端","先提供客户转交与工单完结事件，站内通知加一个外部通道，支持订阅、投递记录、重试与去重。","相同事件重复送达不会重复办事，失败可见可重试，通知链接回到授权记录，解绑后停止发送。"],
+["I05",5,"内部","跨应用搜索与工作负载报表",4,3,4,"I03 I04 F12","全栈","在现有命令面板增加最近操作、授权记录搜索与待办。主管可下钻查看积压和平均处理时长。","员工只能找到自己能打开的记录。汇总与明细筛选一致，撤销权限后搜索建议与深链同时失效。"],
+["D04",5,"交付","离线交付包和现场支持工具",4,3,4,"D03","交付工程","为有离线采购需求的项目提供离线安装、配置检查、脱敏诊断包、版本定位、验收报告与支持记录。","在约定隔离环境完成安装和一次升级。实施人员凭请求编号和版本能定位故障，诊断包预览排除敏感业务内容。"],
+["S05",5,"SaaS","订阅、用量、账单与对账",4,2,5,"S04 D03","平台运营","先以一个计量单位和一个结算周期试算，记录套餐快照、用量和人工调整，再按实际签约需求接支付和对账。","试算账单能追溯到计量明细。重复回调不重复开通，差异可人工处理。至少两个试点完成一个可核对的结算周期后再自动扣款。"],
+["O05",5,"开发者","商用组件包与长期支持",4,2,3,"O04","产品运营","公开基础样例与升级路径，独立交付高级模块、适配器和维护服务。明确购买主体、部署范围、更新期与支持时效。","已购版本在约定离线场景可用。维护到期只影响后续权益，购买者能查兼容范围、更新说明和问题处理进度。"]
+];
+const groups={'全部':'所有场景','通用':'通用能力','交付':'项目交付','内部':'内部应用','SaaS':'SaaS','开发者':'开源与商用'};
+const byId=id=>document.getElementById(id);
+const taskById=new Map(items.map(item=>[item[0],item]));
+const score=r=>r[4]*r[5]/r[6];
+const version=r=>'v'+stages[r[1]-1][0];
+const road=byId('road'), paths=byId('paths'), order=byId('order'), search=byId('search'), results=byId('results'), expand=byId('expand');
+const filter=byId('status');
+const storageKey='orbit-admin-checks-0.6.0';
+const volatile=()=>{byId('storage').textContent='本浏览器无法持久保存复核结果，请在关闭页面前导出 CSV。'};
+let checked=new Set();
+try {
+ const values=JSON.parse(localStorage.getItem(storageKey)||'[]');
+ checked=new Set(values.filter(id=>taskById.has(id)));
+} catch { volatile() }
+let stage=0, path='全部', shown=[];
+const label=id=>evidence[id][3]?'需外部验证':'本地验证';
+const mine=id=>checked.has(id)?'已复核':'未复核';
+const symbol='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+const flag=document.createElement('label');
+flag.className='check';
+flag.innerHTML='<input type="checkbox" id="common" checked>含通用能力';
+const common=flag.firstElementChild;
+const buttons = [['ALL','全部版本'],...stages].map(([ver,name],i)=>{
+ const button=document.createElement('button');
+ button.innerHTML='<span>'+(i?'v':'')+ver+'<i>'+items.filter(r=>!i||r[1]===i).length+'</i></span><b>'+name+'</b>';
+ button.onclick=()=>{stage=i;render()};
+ road.append(button);
+ return button;
+});
+const tabs=Object.entries(groups).map(([key,label])=>{
+ const button=document.createElement('button');
+ button.textContent=label;
+ button.onclick=()=>{path=key;render()};
+ paths.append(button);
+ return [button,key];
+});
+paths.append(flag);
+function row(r){
+ const [id,,kind,name,impact,confidence,effort,deps,owner,scope,accept]=r;
+ const [where,proof,tests,external]=evidence[id];
+ const requires=deps?deps.split(' ').map(d=>d+' '+taskById.get(d)[3]).join('、'):'无';
+ return '<details id="task-'+id+'"><summary class="row"><span class="version">'+version(r)+'</span><span class="code">'+id+'</span>'+
+ '<span class="task"><b>'+name+'</b> <em data-confirmed="'+checked.has(id)+'">'+mine(id)+'</em><small>'+where+'</small></span>'+
+ '<span class="tag" data-kind="'+kind+'">'+groups[kind]+'</span><span class="owner'+(external?' alert':'')+'">'+label(id)+'</span>'+
+ '<span class="ice" aria-label="ICE '+score(r).toFixed(1)+'"><span>'+score(r).toFixed(1)+'</span><i class="gauge"><i style="width:'+Math.min(100,score(r)*8)+'%"></i></i></span>'+symbol+'</summary>'+
+ '<div class="more"><div><h3>交付内容</h3><p>'+proof+'</p><h3>原验收条件</h3><p>'+accept+'</p>'+
+ (external?'<p class="alert">'+external+'</p>':'')+
+ '<label class="review"><input type="checkbox" data-task="'+id+'" '+(checked.has(id)?'checked':'')+'>我已核对 '+id+' 的交付内容</label></div>'+
+ '<div class="side"><h3>测试与工具</h3><p class="tests">'+tests+'</p><p>原范围　'+scope+'</p><p>前置任务　'+requires+'</p><p>主责　'+owner+'　 ·　影响 '+impact+'　信心 '+confidence+'　工作量 '+effort+'</p></div></div></details>';
+}
+function count(){
+ byId('stats').innerHTML='<strong>'+shown.length+' / '+items.length+' 项</strong>　已复核 '+checked.size+' 项，当前筛选含 '+shown.filter(r=>evidence[r[0]][3]).length+' 项外部验证';
+}
+function render(){
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)));
+ tabs.forEach(([b,k])=>b.setAttribute('aria-pressed',String(k===path)));
+ flag.hidden=path==='全部'||path==='通用';
+ byId('focus').textContent=stage?stages[stage-1][2]:'所有阶段已合入 v0.6.0。标注「需外部验证」的项目另需真实用户、试点企业或发行方确认。';
+ const query=search.value.trim().toLowerCase().split(/\s+/);
+ shown=items.filter(r=>(!stage||r[1]===stage)&&(path==='全部'||r[2]===path||(common.checked&&r[2]==='通用'))&&
+  (filter.value==='all'||(filter.value==='external'?!!evidence[r[0]][3]:checked.has(r[0])===(filter.value==='done')))&&
+  query.every(q=>[r[0],version(r),groups[r[2]],r[3],...r.slice(8),...evidence[r[0]],label(r[0])].join(' ').toLowerCase().includes(q)));
+ if(order.value==='score')shown.sort((a,b)=>score(b)-score(a));
+ if(order.value==='effort')shown.sort((a,b)=>a[6]-b[6]||score(b)-score(a));
+ count();
+ byId('export').disabled=expand.disabled=!shown.length;
+ results.innerHTML=shown.map(row).join('')||'<div class="empty"><b>当前条件下没有任务</b>可切换版本或扩大使用场景。<button id="clear">清除全部条件</button></div>';
+ if(!shown.length)byId('clear').onclick=reset;
+ updateExpand();
+}
+function reset(){stage=0;filter.value='all';path='全部';order.value='release';search.value='';common.checked=true;render()}
+function updateExpand(){expand.textContent=shown.length&&!results.querySelector('details:not([open])')?'收起全部验收':'展开全部验收'}
+expand.onclick=()=>{
+ const value=!!results.querySelector('details:not([open])');
+ results.querySelectorAll('details').forEach(d=>d.open=value);
+ updateExpand();
+};
+results.addEventListener('toggle',updateExpand,true);
+byId('reset').onclick=reset;
+results.addEventListener('change',event=>{
+ const id=event.target.dataset.task;
+ if (!id || !taskById.has(id)) return;
+ if(event.target.checked)checked.add(id);else checked.delete(id);
+ try { localStorage.setItem(storageKey,JSON.stringify([...checked])) } catch { volatile() }
+ if(['pending','done'].includes(filter.value)) {
+   const i=shown.findIndex(r=>r[0]===id);
+   render();
+   (results.querySelectorAll('summary')[Math.min(i,shown.length-1)]||byId('reset')).focus();
+ }else{
+   const mark=byId('task-'+id).querySelector('em');
+   mark.dataset.confirmed=String(checked.has(id));mark.textContent=mine(id);count();
+ }
+});
+search.oninput=filter.onchange=order.onchange=common.onchange=render;
+byId('export').onclick=()=>{
+ const data=[['编号','开发阶段','主要场景','任务','影响','信心','工作量','ICE','前置任务','建议主责','范围','验收条件','开发状态','个人核对','验证范围','入口','交付内容','测试与工具','外部确认'],...shown.map(r=>[r[0],version(r),groups[r[2]],...r.slice(3,7),score(r).toFixed(1),...r.slice(7),'已实现',mine(r[0]),label(r[0]),...evidence[r[0]].slice(0,3),evidence[r[0]][3]||''])];
+ const csv=data.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='揽星-交付验收-'+(stage?'v'+stages[stage-1][0]:'全版本')+'-'+groups[path]+'.csv';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+import ExcelJS from "exceljs";
+import type { ${ClassName}Download, ${ClassName}Page, ${ClassName}Query } from "./${businessName}.types.js";
+import type { Create${ClassName}Input, Update${ClassName}Input } from "./${businessName}.schema.js";
+import { ${ClassName}Repository } from "./${businessName}.repository.js";
+
+export class ${ClassName}Service {
+  constructor(private readonly repository: ${ClassName}Repository) {}
+
+  list(query: ${ClassName}Query): Promise<${ClassName}Page> {
+    return this.repository.list(query);
+  }
+
+  detail(id: ${pkColumn.tsType}) {
+    return this.repository.detail(id);
+  }
+
+  async create(input: Create${ClassName}Input, actor: string): Promise<void> {
+    await this.repository.create(input, actor);
+  }
+
+  async update(input: Update${ClassName}Input, actor: string): Promise<void> {
+    await this.repository.update(input, actor);
+  }
+
+  async remove(ids: ${pkColumn.tsType}[], actor: string): Promise<void> {
+    await this.repository.remove(ids, actor);
+  }
+
+  async export(query: ${ClassName}Query): Promise<${ClassName}Download> {
+    const unpaged: ${ClassName}Query = { ...query };
+    delete unpaged.pageNum;
+    delete unpaged.pageSize;
+    const result = await this.repository.list(unpaged);
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("${functionName}");
+    worksheet.columns = [
+#foreach($column in $columns)
+#if($column.list)
+      { header: "${column.columnComment}", key: "${column.javaField}", width: 20 },
+#end
+#end
+    ];
+    worksheet.addRows(result.rows.map((row) => ({ ...row })));
+    return {
+      data: Buffer.from(await workbook.xlsx.writeBuffer()),
+      fileName: "${functionName}.xlsx",
+      contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    };
+  }
+}

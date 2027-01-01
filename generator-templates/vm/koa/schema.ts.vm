@@ -1,0 +1,62 @@
+import { z } from "zod";
+
+#if($table.sub)
+export const ${subclassName}InputSchema = z.object({
+#foreach($column in $subTable.columns)
+#if($column.insert && !$column.increment && !$column.audit && $column.columnName != $subTableFkName && $column.columnName != "del_flag")
+#if($column.required)
+  ${column.javaField}: ${column.zodSchema},
+#else
+  ${column.javaField}: ${column.zodSchema}.nullish(),
+#end
+#end
+#end
+});
+export type ${subClassName}Input = z.infer<typeof ${subclassName}InputSchema>;
+
+#end
+export const ${className}QuerySchema = z.object({
+  pageNum: z.coerce.number().int().positive().optional(),
+  pageSize: z.coerce.number().int().min(1).max(10000).optional(),
+  orderByColumn: z.string().optional(),
+  isAsc: z.enum(["asc", "desc", "ascending", "descending"]).optional(),
+  beginTime: z.coerce.date().optional(),
+  endTime: z.coerce.date().optional(),
+#foreach($column in $columns)
+#if($column.query)
+  ${column.javaField}: ${column.zodSchema}.optional(),
+#end
+#end
+});
+
+export const create${ClassName}Schema = z.object({
+#foreach($column in $columns)
+#if($column.insert && !$column.increment && !$column.audit && $column.columnName != "del_flag")
+#if($column.required || $column.pk)
+  ${column.javaField}: ${column.zodSchema},
+#else
+  ${column.javaField}: ${column.zodSchema}.nullish(),
+#end
+#end
+#end
+#if($table.sub)
+  ${subclassName}List: z.array(${subclassName}InputSchema).default([]),
+#end
+});
+
+export const update${ClassName}Schema = z.object({
+  ${pkColumn.javaField}: ${pkColumn.zodSchema},
+#foreach($column in $columns)
+#if($column.edit && !$column.pk && !$column.audit && $column.columnName != "del_flag")
+  ${column.javaField}: ${column.zodSchema}.nullish(),
+#end
+#end
+#if($table.sub)
+  ${subclassName}List: z.array(${subclassName}InputSchema).default([]),
+#end
+});
+
+export const ${className}IdSchema = ${pkColumn.zodSchema};
+
+export type Create${ClassName}Input = z.infer<typeof create${ClassName}Schema>;
+export type Update${ClassName}Input = z.infer<typeof update${ClassName}Schema>;
