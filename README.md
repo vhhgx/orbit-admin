@@ -2,7 +2,7 @@
 
 # 揽星 Orbit Admin
 
-**RuoYi-Vue API 兼容的企业级后台 · Node.js / Koa 3 / TypeScript / Vue 3**
+**企业级后台框架 · Node.js / Koa 3 / TypeScript / Vue 3**
 
 譬如北辰，居其所而众星共之 —— 后台是业务核心的轨道，揽星让它保持秩序运转。
 
@@ -14,18 +14,18 @@
 
 ---
 
-揽星（Orbit Admin）是一套可从空白开始的企业后台框架，是 [RuoYi-Vue](https://github.com/yangzongzhuan/RuoYi-Vue) 后端 API 的 Node.js 重写版：
+揽星（Orbit Admin）是一套可从空白开始的企业后台框架：
 
-- **后端**（`src/`）：Koa 3 + TypeScript + Knex，兼容 RuoYi-Vue 3.9.2 接口契约，支持 SQLite 与 MySQL 8
+- **后端**（`src/`）：Koa 3 + TypeScript + Knex，支持 SQLite 与 MySQL 8
 - **前端**（`web/`）：自研揽星控制台，Vue 3 + TypeScript + Tailwind CSS + Vite
-- **兼容层**：官方 RuoYi 前端可直连本后端；内置 FastJSON2 Redis 安全读写兼容层
+- **缓存兼容**：内置 FastJSON2 Redis 安全读写兼容层
 
 不依赖 Java 环境，一条命令即可启动完整的权限、审计、代码生成与业务模块体系。
 
 ## 特性
 
-- **若依全套能力**：认证、RBAC 权限、数据范围、系统管理、服务监控、定时任务、代码生成器
-- **模块生成器**：从一张表生成 TypeScript 后端 + 揽星原生页面（单表模块），保留旧版模板
+- **核心能力**：认证、RBAC 权限、数据范围、系统管理、服务监控、定时任务、代码生成器
+- **模块生成器**：从一张表生成 TypeScript 后端 + 揽星原生页面（单表模块）
 - **业务示例**：客户管理（详情、时间线、草稿冲突、字段授权、批量预览、转交）、设备台账报修
 - **文件体系**：本地 / S3-MinIO 双驱动、可恢复分片上传、`Range` 断点下载、HLS 播放（无转码）
 - **数据任务**：异步大文件导入导出，进度、取消、幂等、心跳接管、错误文件
@@ -136,11 +136,10 @@ npm run test:storage    # 存储集成（需 Docker）
 | 身份源、消息回调、离线支持 | [接口与配置示例](docs/product/INTEGRATIONS.md) |
 | 离线包制作与验收 | [离线部署](docs/product/OFFLINE.md) · [验收矩阵](docs/product/ACCEPTANCE.md) |
 
-## 兼容性说明
+## 部署与环境说明
 
-- **API 契约**：与 RuoYi-Vue 3.9.2 保持一致（`/login`、`/system/*`、`/dev-api` 前缀等），官方 RuoYi 前端可直连
-- **缓存兼容**：`FASTJSON2_COMPAT=true` 时可安全读写原 Java 服务写入 Redis 的数据
-- **数据默认值**：为便于从 RuoYi 迁移，数据库用户、S3 桶等默认值沿用 `ruoyi` 命名，可通过环境变量覆盖
+- `FASTJSON2_COMPAT=true` 时可安全读写原 Java 服务写入 Redis 的数据
+- 数据库用户、S3 桶等默认值可通过环境变量覆盖，见 [.env.example](.env.example)
 
 ## 贡献
 
@@ -148,4 +147,4 @@ npm run test:storage    # 存储集成（需 Docker）
 
 ## 许可
 
-[MIT](LICENSE) © 2026 vhhgx · 基于 [RuoYi-Vue](https://github.com/yangzongzhuan/RuoYi-Vue)（MIT, Copyright © 2018 RuoYi），第三方组件致谢见 [NOTICE](NOTICE)。
+[MIT](LICENSE) © 2026 vhhgx · 第三方组件致谢见 [NOTICE](NOTICE)。
